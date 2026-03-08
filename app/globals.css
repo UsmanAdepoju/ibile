@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #fdf6e3;
+  --fg: #2c1810;
+  --accent: #8b1a1a;
+  --accent2: #d4780a;
+  --green: #2d6a4f;
+  --surface: #fff8f0;
+  --border: #e8d5b7;
+  --muted: #8b7355;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Georgia, "Times New Roman", serif;
+  min-height: 100vh;
+}
+
+/* Wordle tile colours */
+.tile-correct { background: #538d4e; color: white; border-color: #538d4e; }
+.tile-present { background: #b59f3b; color: white; border-color: #b59f3b; }
+.tile-absent  { background: #3a3a3c; color: white; border-color: #3a3a3c; }
+.tile-empty   { background: transparent; border-color: var(--border); }
+.tile-filled  { background: var(--surface); border-color: var(--fg); }
+
+/* Keyboard key colours */
+.key-correct { background: #538d4e !important; color: white !important; }
+.key-present { background: #b59f3b !important; color: white !important; }
+.key-absent  { background: #818384 !important; color: white !important; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Animations */
+@keyframes flip {
+  0%   { transform: rotateX(0deg); }
+  50%  { transform: rotateX(90deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-8px); }
+  40%       { transform: translateX(8px); }
+  60%       { transform: translateX(-5px); }
+  80%       { transform: translateX(5px); }
+}
+
+@keyframes bounce-in {
+  0%   { transform: scale(0.8); opacity: 0; }
+  70%  { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-flip   { animation: flip 0.5s ease-in-out; }
+.animate-shake  { animation: shake 0.4s ease; }
+.animate-bounce-in { animation: bounce-in 0.3s ease; }

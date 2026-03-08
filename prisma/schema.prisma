@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Word {
+  id           Int      @id @default(autoincrement())
+  yoruba       String   @unique
+  english      String
+  category     String?
+  difficulty   String   @default("medium")
+  isWordleWord Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model Proverb {
+  id          Int      @id @default(autoincrement())
+  yoruba      String
+  english     String
+  explanation String?
+  category    String?
+  dayIndex    Int?
+  createdAt   DateTime @default(now())
+}
+
+model Warrior {
+  id           Int      @id @default(autoincrement())
+  name         String
+  yorubaName   String?
+  period       String?
+  origin       String?
+  description  String
+  achievements String?
+  imageUrl     String?
+  createdAt    DateTime @default(now())
+}
+
+model Place {
+  id           Int      @id @default(autoincrement())
+  name         String
+  yorubaName   String?
+  location     String
+  description  String
+  significance String?
+  category     String?
+  isIbadan     Boolean  @default(false)
+  imageUrl     String?
+  createdAt    DateTime @default(now())
+}
+
+model NumberWord {
+  id       Int     @id @default(autoincrement())
+  number   Int     @unique
+  yoruba   String
+  phonetic String?
+  note     String?
+}
