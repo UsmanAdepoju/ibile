@@ -15,6 +15,15 @@ interface TranslationResult {
 
 const EXAMPLE_WORDS = ["love", "water", "wisdom", "home", "warrior", "mother", "rain", "elephant", "courage", "family"];
 
+const label: React.CSSProperties = {
+  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+  fontSize: "0.7rem",
+  letterSpacing: "0.2em",
+  textTransform: "uppercase" as const,
+  display: "block",
+  marginBottom: "1.25rem",
+};
+
 export default function DictionaryPage() {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<TranslationResult | null>(null);
@@ -46,209 +55,301 @@ export default function DictionaryPage() {
   };
 
   return (
-    <div style={{ maxWidth: "700px", margin: "0 auto", padding: "2rem 1rem" }}>
-      <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-        <h1 style={{ fontSize: "2rem", fontWeight: "bold", color: "var(--accent)", marginBottom: "0.5rem" }}>
-          📖 English → Yoruba Dictionary
-        </h1>
-        <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>
-          Search any English word or phrase. We check our curated database first,
-          then use AI for words not yet in our collection.
-        </p>
-      </div>
+    <div>
 
-      {/* Search */}
-      <form
-        onSubmit={(e) => { e.preventDefault(); search(); }}
-        style={{ display: "flex", gap: "0.75rem", marginBottom: "1.5rem" }}
-      >
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Type an English word..."
-          style={{
-            flex: 1,
-            padding: "0.75rem 1rem",
-            border: "2px solid var(--border)",
-            borderRadius: "8px",
-            fontSize: "1rem",
-            background: "var(--surface)",
-            color: "var(--fg)",
-            outline: "none",
-          }}
-          onFocus={(e) => (e.target.style.borderColor = "var(--accent)")}
-          onBlur={(e) => (e.target.style.borderColor = "var(--border)")}
-        />
-        <button
-          type="submit"
-          disabled={loading || !query.trim()}
-          style={{
-            background: loading ? "var(--muted)" : "var(--accent)",
-            color: "white",
-            border: "none",
-            padding: "0.75rem 1.5rem",
-            borderRadius: "8px",
-            fontWeight: "bold",
-            cursor: loading ? "not-allowed" : "pointer",
-            fontSize: "1rem",
-          }}
-        >
-          {loading ? "..." : "Search"}
-        </button>
-      </form>
+      {/* ── Hero ── */}
+      <section style={{ background: "var(--deep-earth)", color: "var(--cream)", padding: "7rem 1.5rem 5rem" }}>
+        <div style={{ maxWidth: "760px" }}>
+          <span style={{ ...label, color: "var(--bronze)" }}>Gbòngbò</span>
+          <hr style={{ borderColor: "rgba(166,124,61,0.25)", marginBottom: "2.5rem" }} />
+          <h1 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontWeight: "400",
+            fontSize: "clamp(3rem, 7vw, 5rem)",
+            color: "var(--cream)",
+            lineHeight: 1.05,
+            marginBottom: "2rem",
+          }}>Dictionary</h1>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "clamp(1rem, 2vw, 1.1rem)",
+            lineHeight: 1.9,
+            opacity: 0.78,
+            maxWidth: "540px",
+          }}>
+            You think of it in English. We will find it in Yoruba. Curated words come from our database; anything beyond that is sourced through AI and marked accordingly.
+          </p>
+        </div>
+      </section>
 
-      {/* Quick examples */}
-      <div style={{ marginBottom: "2rem" }}>
-        <p style={{ fontSize: "0.85rem", color: "var(--muted)", marginBottom: "0.5rem" }}>Try:</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-          {EXAMPLE_WORDS.map((w) => (
+      {/* ── Search ── */}
+      <section style={{ background: "var(--cream)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "700px", margin: "0 auto" }}>
+          <form
+            onSubmit={(e) => { e.preventDefault(); search(); }}
+            style={{ display: "flex", gap: "0", marginBottom: "2rem" }}
+          >
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Type an English word..."
+              style={{
+                flex: 1,
+                padding: "1rem 1.25rem",
+                border: "2px solid rgba(107,79,58,0.3)",
+                borderRight: "none",
+                fontSize: "1rem",
+                background: "var(--cream)",
+                color: "var(--deep-earth)",
+                outline: "none",
+                fontFamily: "var(--font-lora), Georgia, serif",
+              }}
+              onFocus={(e) => (e.target.style.borderColor = "var(--terracotta)")}
+              onBlur={(e) => (e.target.style.borderColor = "rgba(107,79,58,0.3)")}
+            />
             <button
-              key={w}
-              onClick={() => { setQuery(w); search(w); }}
+              type="submit"
+              disabled={loading || !query.trim()}
               style={{
-                background: "var(--surface)",
-                border: "1px solid var(--border)",
-                borderRadius: "20px",
-                padding: "0.25rem 0.75rem",
-                cursor: "pointer",
-                fontSize: "0.85rem",
-                color: "var(--accent)",
-                fontWeight: "bold",
+                background: loading ? "var(--warm-brown)" : "var(--deep-earth)",
+                color: "var(--cream)",
+                border: "2px solid transparent",
+                padding: "1rem 1.75rem",
+                cursor: loading ? "not-allowed" : "pointer",
+                fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                fontSize: "0.82rem",
+                letterSpacing: "0.08em",
+                whiteSpace: "nowrap",
               }}
             >
-              {w}
+              {loading ? "Searching..." : "Search"}
             </button>
-          ))}
-        </div>
-      </div>
+          </form>
 
-      {/* Error */}
-      {error && (
-        <div style={{ background: "#fee", border: "1px solid #fcc", borderRadius: "8px", padding: "1rem", color: "#c00", marginBottom: "1rem" }}>
-          {error}
-        </div>
-      )}
-
-      {/* Loading */}
-      {loading && (
-        <div style={{ textAlign: "center", padding: "2rem", color: "var(--muted)" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🔍</div>
-          <p>Searching...</p>
-        </div>
-      )}
-
-      {/* Result */}
-      {result && !loading && (
-        <div
-          style={{
-            background: "var(--surface)",
-            border: "2px solid var(--accent2)",
-            borderRadius: "12px",
-            padding: "1.5rem",
-            animation: "bounce-in 0.3s ease",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1rem", flexWrap: "wrap", gap: "0.5rem" }}>
-            <div>
-              <span style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: "bold", letterSpacing: "0.1em" }}>ENGLISH</span>
-              <p style={{ fontSize: "1.1rem", fontWeight: "bold", color: "var(--fg)" }}>{result.english}</p>
+          {/* Quick examples */}
+          <div style={{ marginBottom: "3rem" }}>
+            <p style={{
+              fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+              fontSize: "0.72rem",
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              color: "var(--warm-brown)",
+              marginBottom: "0.75rem",
+              opacity: 0.7,
+            }}>Try a word</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+              {EXAMPLE_WORDS.map((w) => (
+                <button
+                  key={w}
+                  onClick={() => { setQuery(w); search(w); }}
+                  style={{
+                    background: "transparent",
+                    border: "1px solid rgba(107,79,58,0.3)",
+                    padding: "0.3rem 0.85rem",
+                    cursor: "pointer",
+                    fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                    fontSize: "0.82rem",
+                    color: "var(--warm-brown)",
+                    letterSpacing: "0.02em",
+                  }}
+                >
+                  {w}
+                </button>
+              ))}
             </div>
-            <span
-              style={{
-                background: result.source === "database" ? "var(--green)" : "var(--accent2)",
-                color: "white",
-                padding: "0.2rem 0.6rem",
-                borderRadius: "20px",
-                fontSize: "0.75rem",
-                fontWeight: "bold",
-              }}
-            >
-              {result.source === "database" ? "📚 Database" : "🤖 AI Generated"}
-            </span>
           </div>
 
-          <div style={{ marginBottom: "1rem" }}>
-            <span style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: "bold", letterSpacing: "0.1em" }}>YORUBA</span>
-            <p style={{ fontSize: "1.6rem", fontWeight: "bold", color: "var(--accent)", lineHeight: 1.3 }}>{result.yoruba}</p>
-            {result.phonetic && (
-              <p style={{ fontSize: "0.9rem", color: "var(--muted)", fontStyle: "italic" }}>/{result.phonetic}/</p>
-            )}
-          </div>
-
-          {result.category && (
-            <div style={{ marginBottom: "1rem" }}>
-              <span
-                style={{
-                  background: "var(--border)",
-                  padding: "0.2rem 0.75rem",
-                  borderRadius: "20px",
-                  fontSize: "0.8rem",
-                  color: "var(--fg)",
-                  fontWeight: "bold",
-                }}
-              >
-                {result.category}
-              </span>
+          {/* Error */}
+          {error && (
+            <div style={{
+              borderTop: "2px solid var(--terracotta)",
+              padding: "1.25rem 0",
+              marginBottom: "1.5rem",
+            }}>
+              <p style={{
+                fontFamily: "var(--font-lora), Georgia, serif",
+                fontSize: "0.92rem",
+                color: "var(--terracotta)",
+              }}>{error}</p>
             </div>
           )}
 
-          {result.example && (
-            <div
-              style={{
-                background: "rgba(0,0,0,0.04)",
-                borderRadius: "8px",
-                padding: "1rem",
-                marginBottom: "1rem",
-              }}
-            >
-              <p style={{ fontSize: "0.8rem", fontWeight: "bold", color: "var(--muted)", marginBottom: "0.35rem" }}>EXAMPLE</p>
-              <p style={{ fontStyle: "italic", color: "var(--accent)", fontWeight: "bold", marginBottom: "0.25rem" }}>{result.example.yoruba}</p>
-              <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>{result.example.english}</p>
-            </div>
-          )}
+          {/* Result */}
+          {result && !loading && (
+            <div style={{
+              borderTop: "1px solid rgba(107,79,58,0.2)",
+              paddingTop: "2.5rem",
+            }}>
+              <div style={{ marginBottom: "0.25rem" }}>
+                <span style={{
+                  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                  fontSize: "0.68rem",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--warm-brown)",
+                  opacity: 0.7,
+                }}>English</span>
+                <p style={{
+                  fontFamily: "var(--font-lora), Georgia, serif",
+                  fontSize: "1rem",
+                  color: "var(--warm-brown)",
+                  marginBottom: "1.5rem",
+                }}>{result.english}</p>
+              </div>
 
-          {result.note && (
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: "0.75rem" }}>
-              <p style={{ fontSize: "0.85rem", color: "var(--fg)", lineHeight: 1.5 }}>
-                <strong>Note:</strong> {result.note}
+              <div style={{ marginBottom: "1.5rem" }}>
+                <span style={{
+                  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                  fontSize: "0.68rem",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--warm-brown)",
+                  opacity: 0.7,
+                }}>Yoruba</span>
+                <p style={{
+                  fontFamily: "var(--font-playfair), Georgia, serif",
+                  fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
+                  fontWeight: "400",
+                  color: "var(--terracotta)",
+                  lineHeight: 1.2,
+                  marginBottom: "0.5rem",
+                }}>{result.yoruba}</p>
+                {result.phonetic && (
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: "0.9rem",
+                    color: "var(--warm-brown)",
+                    fontStyle: "italic",
+                    opacity: 0.7,
+                  }}>/{result.phonetic}/</p>
+                )}
+              </div>
+
+              <p style={{
+                fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                fontSize: "0.72rem",
+                color: "var(--warm-brown)",
+                opacity: 0.55,
+                letterSpacing: "0.06em",
+                marginBottom: "1.5rem",
+              }}>
+                {result.source === "database" ? "Curated" : "AI Generated"}
               </p>
+
+              {result.example && (
+                <div style={{
+                  borderTop: "1px solid rgba(107,79,58,0.15)",
+                  paddingTop: "1.25rem",
+                  marginBottom: "1.25rem",
+                }}>
+                  <span style={{
+                    fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                    fontSize: "0.68rem",
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    color: "var(--warm-brown)",
+                    opacity: 0.7,
+                    display: "block",
+                    marginBottom: "0.75rem",
+                  }}>Example</span>
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontStyle: "italic",
+                    color: "var(--terracotta)",
+                    fontSize: "1rem",
+                    marginBottom: "0.35rem",
+                  }}>{result.example.yoruba}</p>
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    color: "var(--warm-brown)",
+                    fontSize: "0.92rem",
+                    opacity: 0.8,
+                  }}>{result.example.english}</p>
+                </div>
+              )}
+
+              {result.note && (
+                <div style={{ borderTop: "1px solid rgba(107,79,58,0.15)", paddingTop: "1.25rem" }}>
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: "0.88rem",
+                    color: "var(--warm-brown)",
+                    lineHeight: 1.7,
+                    opacity: 0.8,
+                  }}>{result.note}</p>
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
+      </section>
 
-      {/* Tone guide */}
-      <div
-        style={{
-          marginTop: "3rem",
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-          borderRadius: "12px",
-          padding: "1.5rem",
-        }}
-      >
-        <h3 style={{ fontWeight: "bold", marginBottom: "1rem", color: "var(--fg)" }}>🎵 Yoruba Tone Guide</h3>
-        <p style={{ fontSize: "0.9rem", color: "var(--muted)", marginBottom: "1rem", lineHeight: 1.5 }}>
-          Yoruba is a tonal language — the same syllable with different tones means different things.
-        </p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.75rem", textAlign: "center" }}>
-          {[
-            { name: "High Tone", mark: "́", example: "á, é, í, ó, ú", color: "#538d4e" },
-            { name: "Mid Tone", mark: "(none)", example: "a, e, i, o, u", color: "#b59f3b" },
-            { name: "Low Tone", mark: "̀", example: "à, è, ì, ò, ù", color: "#8b1a1a" },
-          ].map((t) => (
-            <div key={t.name} style={{ background: t.color, color: "white", borderRadius: "8px", padding: "0.75rem" }}>
-              <p style={{ fontWeight: "bold", fontSize: "0.85rem" }}>{t.name}</p>
-              <p style={{ fontSize: "1.2rem", margin: "0.25rem 0" }}>{t.example}</p>
-              <p style={{ fontSize: "0.75rem", opacity: 0.85 }}>mark: {t.mark}</p>
-            </div>
-          ))}
+      {/* ── Tone guide ── */}
+      <section style={{ background: "var(--linen)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "700px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--warm-brown)" }}>Tone Guide</span>
+          <hr style={{ marginBottom: "2rem" }} />
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "0.95rem",
+            color: "var(--deep-earth)",
+            lineHeight: 1.8,
+            marginBottom: "2.5rem",
+            opacity: 0.8,
+          }}>
+            Yoruba is a tonal language. The same syllable with a different tone means a different thing. Three tones; one system.
+          </p>
+          <div>
+            {[
+              { name: "High Tone", mark: "́ (acute accent)", example: "á, é, í, ó, ú" },
+              { name: "Mid Tone", mark: "(unmarked)", example: "a, e, i, o, u" },
+              { name: "Low Tone", mark: "̀ (grave accent)", example: "à, è, ì, ò, ù" },
+            ].map((t) => (
+              <div key={t.name} style={{
+                borderBottom: "1px solid rgba(107,79,58,0.15)",
+                padding: "1.5rem 0",
+                display: "flex",
+                gap: "3rem",
+                alignItems: "baseline",
+                flexWrap: "wrap",
+              }}>
+                <span style={{
+                  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                  fontSize: "0.8rem",
+                  letterSpacing: "0.06em",
+                  color: "var(--warm-brown)",
+                  minWidth: "100px",
+                }}>{t.name}</span>
+                <span style={{
+                  fontFamily: "var(--font-lora), Georgia, serif",
+                  fontSize: "1rem",
+                  color: "var(--terracotta)",
+                  fontStyle: "italic",
+                  minWidth: "120px",
+                }}>{t.example}</span>
+                <span style={{
+                  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                  fontSize: "0.78rem",
+                  color: "var(--warm-brown)",
+                  opacity: 0.6,
+                }}>{t.mark}</span>
+              </div>
+            ))}
+          </div>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "0.85rem",
+            color: "var(--warm-brown)",
+            lineHeight: 1.75,
+            marginTop: "2rem",
+            opacity: 0.75,
+          }}>
+            Special letters: <strong>ẹ</strong> (open e), <strong>ọ</strong> (open o), <strong>ṣ</strong> (sh sound), <strong>gb</strong> (labio-velar stop), <strong>kp</strong> (labio-velar stop)
+          </p>
         </div>
-        <p style={{ marginTop: "1rem", fontSize: "0.85rem", color: "var(--muted)" }}>
-          Special letters: <strong>ẹ</strong> (open e), <strong>ọ</strong> (open o), <strong>ṣ</strong> (sh sound), <strong>gb</strong> (labio-velar stop), <strong>kp</strong> (labio-velar stop)
-        </p>
-      </div>
+      </section>
+
     </div>
   );
 }

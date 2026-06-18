@@ -1,169 +1,99 @@
-"use client";
+import { db } from "@/lib/db";
 
-import { useEffect, useState } from "react";
+const label: React.CSSProperties = {
+  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+  fontSize: "0.7rem",
+  letterSpacing: "0.2em",
+  textTransform: "uppercase" as const,
+  display: "block",
+  marginBottom: "1.25rem",
+};
 
-interface Proverb {
-  id: number;
-  yoruba: string;
-  english: string;
-  explanation: string | null;
-  category: string | null;
-}
-
-export default function ProverbsPage() {
-  const [proverbs, setProverbs] = useState<Proverb[]>([]);
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/proverbs")
-      .then((r) => r.json())
-      .then((d) => { setProverbs(d); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, []);
-
-  const categoryColor: Record<string, string> = {
-    character: "#538d4e",
-    wisdom: "#8b1a1a",
-    community: "#d4780a",
-    wealth: "#2d6a4f",
-    destiny: "#5c3317",
-    education: "#1a1a5e",
-    home: "#4a0e0e",
-    life: "#6b3fa0",
-    karma: "#8b4513",
-    humility: "#2d6a4f",
-    perseverance: "#8b1a1a",
-    resolve: "#d4780a",
-    moderation: "#538d4e",
-    time: "#5c3317",
-    identity: "#1a1a5e",
-  };
+export default async function ProverbsPage() {
+  const proverbs = await db.proverb.findMany({ orderBy: { id: "asc" } });
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "2rem 1rem" }}>
-      <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-        <h1 style={{ fontSize: "2rem", fontWeight: "bold", color: "var(--accent)", marginBottom: "0.5rem" }}>
-          📜 Daily Owe (Proverbs)
-        </h1>
-        <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>
-          Yoruba proverbs — <em>owe</em> — are the horses that carry speech. They encode centuries of wisdom
-          in vivid, poetic language. A new set rotates daily.
-        </p>
-      </div>
+    <div>
 
-      {loading ? (
-        <div style={{ textAlign: "center", padding: "3rem", color: "var(--muted)" }}>Loading proverbs...</div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          {proverbs.map((p, i) => (
-            <div
-              key={p.id}
-              style={{
-                background: "var(--surface)",
-                border: "2px solid var(--border)",
-                borderRadius: "12px",
-                overflow: "hidden",
-                transition: "border-color 0.2s",
-                borderColor: expanded === p.id ? "var(--accent2)" : "var(--border)",
-              }}
-            >
-              <button
-                onClick={() => setExpanded(expanded === p.id ? null : p.id)}
-                style={{
-                  width: "100%",
-                  background: "none",
-                  border: "none",
-                  padding: "1.25rem",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "1rem",
-                }}
-              >
-                <span
-                  style={{
-                    background: "var(--accent2)",
-                    color: "white",
-                    borderRadius: "50%",
-                    width: "28px",
-                    height: "28px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "bold",
-                    fontSize: "0.85rem",
-                    flexShrink: 0,
-                    marginTop: "2px",
-                  }}
-                >
-                  {i + 1}
-                </span>
-                <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: "1.05rem", fontStyle: "italic", fontWeight: "bold", color: "var(--accent)", marginBottom: "0.35rem", lineHeight: 1.5 }}>
-                    "{p.yoruba}"
-                  </p>
-                  <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>{p.english}</p>
-                </div>
-                {p.category && (
-                  <span
-                    style={{
-                      background: categoryColor[p.category] || "var(--border)",
-                      color: "white",
-                      padding: "0.2rem 0.6rem",
-                      borderRadius: "20px",
-                      fontSize: "0.75rem",
-                      fontWeight: "bold",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {p.category}
-                  </span>
-                )}
-                <span style={{ color: "var(--muted)", fontSize: "1.2rem", flexShrink: 0 }}>
-                  {expanded === p.id ? "▲" : "▼"}
-                </span>
-              </button>
-
-              {expanded === p.id && p.explanation && (
-                <div
-                  style={{
-                    padding: "0 1.25rem 1.25rem 3.5rem",
-                    borderTop: "1px solid var(--border)",
-                    paddingTop: "1rem",
-                  }}
-                >
-                  <h4 style={{ fontWeight: "bold", color: "var(--fg)", marginBottom: "0.35rem", fontSize: "0.85rem" }}>
-                    Explanation
-                  </h4>
-                  <p style={{ color: "var(--fg)", lineHeight: 1.6, fontSize: "0.95rem" }}>
-                    {p.explanation}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
+      {/* ── Hero ── */}
+      <section style={{ background: "var(--deep-earth)", color: "var(--cream)", padding: "7rem 1.5rem 5rem" }}>
+        <div style={{ maxWidth: "760px" }}>
+          <span style={{ ...label, color: "var(--bronze)" }}>Gbòngbò</span>
+          <hr style={{ borderColor: "rgba(166,124,61,0.25)", marginBottom: "2.5rem" }} />
+          <h1 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontWeight: "400",
+            fontSize: "clamp(3rem, 7vw, 5rem)",
+            color: "var(--cream)",
+            lineHeight: 1.05,
+            marginBottom: "0.75rem",
+          }}>Owe</h1>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontStyle: "italic",
+            fontSize: "1.1rem",
+            color: "var(--bronze)",
+            marginBottom: "2rem",
+            opacity: 0.85,
+          }}>Yoruba Proverbs</p>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "clamp(1rem, 2vw, 1.1rem)",
+            lineHeight: 1.9,
+            opacity: 0.78,
+            maxWidth: "560px",
+          }}>
+            Owe l'ẹsin ọ̀rọ̀ — a proverb is the horse of speech. Yoruba proverbs are not decorations; they are compressed centuries of observation, used to end arguments, counsel the young, and name what plain language cannot reach.
+          </p>
         </div>
-      )}
+      </section>
 
-      <div
-        style={{
-          marginTop: "3rem",
-          background: "linear-gradient(135deg, var(--accent), #5c1010)",
-          borderRadius: "12px",
-          padding: "1.5rem",
-          color: "white",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ fontStyle: "italic", fontSize: "1.1rem", marginBottom: "0.5rem" }}>
-          "Owe l'ẹsin ọ̀rọ̀, ọ̀rọ̀ l'ẹsin owe"
-        </p>
-        <p style={{ opacity: 0.85, fontSize: "0.9rem" }}>
-          A proverb is the horse of speech; speech is the horse of a proverb.
-        </p>
-      </div>
+      {/* ── Proverbs List ── */}
+      <section style={{ background: "var(--linen)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "760px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--warm-brown)" }}>The Collection</span>
+          <hr style={{ marginBottom: "3rem" }} />
+          <div>
+            {proverbs.map((p) => (
+              <div key={p.id} style={{
+                borderBottom: "1px solid rgba(107,79,58,0.15)",
+                padding: "2.5rem 0",
+              }}>
+                <p style={{
+                  fontFamily: "var(--font-playfair), Georgia, serif",
+                  fontStyle: "italic",
+                  fontWeight: "400",
+                  fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)",
+                  color: "var(--terracotta)",
+                  lineHeight: 1.45,
+                  marginBottom: "1rem",
+                }}>
+                  &ldquo;{p.yoruba}&rdquo;
+                </p>
+                <p style={{
+                  fontFamily: "var(--font-lora), Georgia, serif",
+                  fontSize: "1rem",
+                  color: "var(--warm-brown)",
+                  lineHeight: 1.75,
+                  marginBottom: p.explanation ? "1rem" : 0,
+                }}>{p.english}</p>
+                {p.explanation && (
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: "0.85rem",
+                    color: "var(--warm-brown)",
+                    lineHeight: 1.75,
+                    marginBottom: 0,
+                    marginLeft: "1.5rem",
+                    opacity: 0.8,
+                  }}>{p.explanation}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }

@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fdf6e3;
-  --fg: #2c1810;
-  --accent: #8b1a1a;
-  --accent2: #d4780a;
-  --green: #2d6a4f;
-  --surface: #fff8f0;
-  --border: #e8d5b7;
-  --muted: #8b7355;
+  --terracotta: #8B3A1E;
+  --forest:     #2C5530;
+  --cream:      #F5EFE0;
+  --bronze:     #A67C3D;
+  --deep-earth: #3D2010;
+  --warm-brown: #6B4F3A;
+  --linen:      #E8D9C0;
+
+  --bg:      var(--cream);
+  --fg:      var(--deep-earth);
+  --accent:  var(--terracotta);
+  --accent2: var(--bronze);
+  --green:   var(--forest);
+  --surface: var(--linen);
+  --border:  var(--warm-brown);
+  --muted:   var(--warm-brown);
 }
 
 @theme inline {
@@ -18,39 +26,83 @@
 
 * {
   box-sizing: border-box;
+  border-radius: 0;
 }
 
 body {
-  background: var(--bg);
+  background: var(--cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.71 0 0 0 0 0.58 0 0 0 0 0.44 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--fg);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-lora), Georgia, "Times New Roman", serif;
   min-height: 100vh;
 }
 
+h1, h2, h3, h4 {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+a { color: inherit; }
+
+hr {
+  border: none;
+  border-top: 1px solid rgba(107, 79, 58, 0.2);
+  margin: 0;
+}
+
+/* Feature list row — editorial style */
+.feature-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 2fr 24px;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.75rem 0;
+  text-decoration: none;
+  color: var(--deep-earth);
+  border-bottom: 1px solid rgba(107, 79, 58, 0.15);
+  transition: opacity 0.15s ease;
+}
+.feature-row:first-child { border-top: 1px solid rgba(107, 79, 58, 0.15); }
+.feature-row:hover { opacity: 0.75; }
+
+/* Worth knowing — two-col grid */
+.worth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+}
+
+@media (max-width: 680px) {
+  .feature-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding: 1.25rem 0;
+  }
+  .feature-row .feature-arrow { display: none; }
+  .worth-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+
 /* Wordle tile colours */
-.tile-correct { background: #538d4e; color: white; border-color: #538d4e; }
-.tile-present { background: #b59f3b; color: white; border-color: #b59f3b; }
-.tile-absent  { background: #3a3a3c; color: white; border-color: #3a3a3c; }
-.tile-empty   { background: transparent; border-color: var(--border); }
-.tile-filled  { background: var(--surface); border-color: var(--fg); }
+.tile-correct { background: var(--forest);     color: var(--cream);  border-color: var(--forest); }
+.tile-present { background: var(--bronze);     color: white;         border-color: var(--bronze); }
+.tile-absent  { background: var(--deep-earth); color: var(--linen);  border-color: var(--deep-earth); }
+.tile-empty   { background: transparent;       border-color: rgba(107,79,58,0.3); }
+.tile-filled  { background: var(--linen);      border-color: var(--fg); }
 
-/* Keyboard key colours */
-.key-correct { background: #538d4e !important; color: white !important; }
-.key-present { background: #b59f3b !important; color: white !important; }
-.key-absent  { background: #818384 !important; color: white !important; }
+.key-correct { background: var(--forest)     !important; color: var(--cream) !important; }
+.key-present { background: var(--bronze)     !important; color: white        !important; }
+.key-absent  { background: var(--warm-brown) !important; color: white        !important; }
 
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--linen); }
 
-/* Animations */
 @keyframes flip {
   0%   { transform: rotateX(0deg); }
   50%  { transform: rotateX(90deg); }
   100% { transform: rotateX(0deg); }
 }
-
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20%       { transform: translateX(-8px); }
@@ -58,13 +110,12 @@ body {
   60%       { transform: translateX(-5px); }
   80%       { transform: translateX(5px); }
 }
-
 @keyframes bounce-in {
   0%   { transform: scale(0.8); opacity: 0; }
   70%  { transform: scale(1.05); }
   100% { transform: scale(1); opacity: 1; }
 }
 
-.animate-flip   { animation: flip 0.5s ease-in-out; }
-.animate-shake  { animation: shake 0.4s ease; }
+.animate-flip      { animation: flip 0.5s ease-in-out; }
+.animate-shake     { animation: shake 0.4s ease; }
 .animate-bounce-in { animation: bounce-in 0.3s ease; }

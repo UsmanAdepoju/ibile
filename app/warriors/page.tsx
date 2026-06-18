@@ -1,173 +1,152 @@
-"use client";
+import Link from "next/link";
+import { db } from "@/lib/db";
 
-import { useEffect, useState } from "react";
+const label: React.CSSProperties = {
+  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+  fontSize: "0.7rem",
+  letterSpacing: "0.2em",
+  textTransform: "uppercase" as const,
+  display: "block",
+  marginBottom: "1.25rem",
+};
 
-interface Warrior {
-  id: number;
-  name: string;
-  yorubaName: string | null;
-  period: string | null;
-  origin: string | null;
-  description: string;
-  achievements: string | null;
-}
-
-export default function WarriorsPage() {
-  const [warriors, setWarriors] = useState<Warrior[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/warriors")
-      .then((r) => r.json())
-      .then((d) => { setWarriors(d); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, []);
-
-  const warrior = warriors.find((w) => w.id === selected);
+export default async function WarriorsPage() {
+  const warriors = await db.warrior.findMany({ orderBy: { id: "asc" } });
 
   return (
-    <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "2rem 1rem" }}>
-      <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-        <h1 style={{ fontSize: "2rem", fontWeight: "bold", color: "var(--accent)", marginBottom: "0.5rem" }}>
-          ⚔️ Yoruba Warriors
-        </h1>
-        <p style={{ color: "var(--muted)", lineHeight: 1.6, maxWidth: "600px", margin: "0 auto" }}>
-          The Yoruba people produced some of West Africa's greatest military minds.
-          Their legacy shaped the entire region. Click any warrior to learn more.
-        </p>
-      </div>
+    <div>
 
-      {loading ? (
-        <div style={{ textAlign: "center", padding: "3rem", color: "var(--muted)" }}>Loading warriors...</div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: selected ? "1fr 1fr" : "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
-          {/* List */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+      {/* ── Hero ── */}
+      <section style={{ background: "var(--deep-earth)", color: "var(--cream)", padding: "7rem 1.5rem 5rem" }}>
+        <div style={{ maxWidth: "760px" }}>
+          <span style={{ ...label, color: "var(--bronze)" }}>Gbòngbò</span>
+          <hr style={{ borderColor: "rgba(166,124,61,0.25)", marginBottom: "2.5rem" }} />
+          <h1 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontWeight: "400",
+            fontSize: "clamp(3rem, 7vw, 5rem)",
+            color: "var(--cream)",
+            lineHeight: 1.05,
+            marginBottom: "2rem",
+          }}>Warriors</h1>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "clamp(1rem, 2vw, 1.1rem)",
+            lineHeight: 1.9,
+            opacity: 0.78,
+            maxWidth: "580px",
+          }}>
+            The Yoruba warrior tradition is not mythology. These were real people who fought real battles with real consequences — battles that drew the borders you live inside today. Their names are recorded. Their deeds are documented. Their praise songs are still sung.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Warriors List ── */}
+      <section style={{ background: "var(--cream)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--warm-brown)" }}>The Record</span>
+          <hr style={{ marginBottom: "3rem" }} />
+          <div>
             {warriors.map((w) => (
-              <button
-                key={w.id}
-                onClick={() => setSelected(selected === w.id ? null : w.id)}
-                style={{
-                  background: selected === w.id ? "var(--accent)" : "var(--surface)",
-                  border: "2px solid",
-                  borderColor: selected === w.id ? "var(--accent)" : "var(--border)",
-                  borderRadius: "10px",
-                  padding: "1rem 1.25rem",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  color: selected === w.id ? "white" : "var(--fg)",
-                  transition: "all 0.2s",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div>
-                    <p style={{ fontWeight: "bold", fontSize: "1rem", marginBottom: "0.2rem" }}>
-                      {w.name}
-                    </p>
-                    {w.yorubaName && w.yorubaName !== w.name && (
-                      <p style={{ fontSize: "0.85rem", opacity: 0.75, fontStyle: "italic" }}>
-                        {w.yorubaName}
-                      </p>
-                    )}
-                    {w.period && (
-                      <p style={{ fontSize: "0.8rem", opacity: 0.7, marginTop: "0.2rem" }}>{w.period}</p>
-                    )}
-                  </div>
-                  {w.origin && (
-                    <span
-                      style={{
-                        fontSize: "0.75rem",
-                        background: selected === w.id ? "rgba(255,255,255,0.2)" : "var(--border)",
-                        color: selected === w.id ? "white" : "var(--muted)",
-                        padding: "0.15rem 0.5rem",
-                        borderRadius: "20px",
-                        flexShrink: 0,
-                        marginLeft: "0.5rem",
-                      }}
-                    >
-                      {w.origin.split(",")[0]}
-                    </span>
+              <div key={w.id} style={{
+                borderBottom: "1px solid rgba(107,79,58,0.15)",
+                padding: "2.75rem 0",
+              }}>
+                <div style={{
+                  display: "flex",
+                  gap: "2rem",
+                  alignItems: "baseline",
+                  flexWrap: "wrap",
+                  marginBottom: "1rem",
+                }}>
+                  <h2 style={{
+                    fontFamily: "var(--font-playfair), Georgia, serif",
+                    fontWeight: "400",
+                    fontSize: "clamp(1.4rem, 3vw, 1.9rem)",
+                    color: "var(--terracotta)",
+                    margin: 0,
+                    lineHeight: 1.15,
+                  }}>{w.name}</h2>
+                  {w.yorubaName && w.yorubaName !== w.name && (
+                    <span style={{
+                      fontFamily: "var(--font-lora), Georgia, serif",
+                      fontSize: "1rem",
+                      fontStyle: "italic",
+                      color: "var(--warm-brown)",
+                    }}>{w.yorubaName}</span>
+                  )}
+                  {w.period && (
+                    <span style={{
+                      fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                      fontSize: "0.72rem",
+                      letterSpacing: "0.12em",
+                      color: "var(--warm-brown)",
+                      opacity: 0.6,
+                      textTransform: "uppercase",
+                    }}>{w.period}</span>
                   )}
                 </div>
-              </button>
+                <p style={{
+                  fontFamily: "var(--font-lora), Georgia, serif",
+                  fontSize: "0.95rem",
+                  color: "var(--warm-brown)",
+                  lineHeight: 1.8,
+                  margin: 0,
+                  maxWidth: "700px",
+                }}>{w.description}</p>
+                {w.achievements && (
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: "0.88rem",
+                    color: "var(--warm-brown)",
+                    lineHeight: 1.75,
+                    marginTop: "1rem",
+                    marginBottom: 0,
+                    opacity: 0.8,
+                    maxWidth: "700px",
+                  }}>{w.achievements}</p>
+                )}
+              </div>
             ))}
           </div>
-
-          {/* Detail panel */}
-          {warrior && (
-            <div
-              style={{
-                background: "var(--surface)",
-                border: "2px solid var(--accent2)",
-                borderRadius: "12px",
-                padding: "1.5rem",
-                animation: "bounce-in 0.3s ease",
-                alignSelf: "start",
-                position: "sticky",
-                top: "70px",
-              }}
-            >
-              <div
-                style={{
-                  background: "linear-gradient(135deg, var(--accent), #5c1010)",
-                  color: "white",
-                  borderRadius: "8px",
-                  padding: "1.25rem",
-                  marginBottom: "1.25rem",
-                }}
-              >
-                <h2 style={{ fontSize: "1.4rem", fontWeight: "bold", marginBottom: "0.25rem" }}>{warrior.name}</h2>
-                {warrior.yorubaName && warrior.yorubaName !== warrior.name && (
-                  <p style={{ fontStyle: "italic", opacity: 0.85, marginBottom: "0.25rem" }}>{warrior.yorubaName}</p>
-                )}
-                {warrior.period && <p style={{ opacity: 0.75, fontSize: "0.85rem" }}>{warrior.period}</p>}
-                {warrior.origin && (
-                  <p style={{ opacity: 0.75, fontSize: "0.85rem" }}>📍 {warrior.origin}</p>
-                )}
-              </div>
-
-              <div style={{ marginBottom: "1rem" }}>
-                <h3 style={{ fontWeight: "bold", color: "var(--fg)", marginBottom: "0.5rem", fontSize: "0.9rem" }}>BIOGRAPHY</h3>
-                <p style={{ lineHeight: 1.7, color: "var(--fg)", fontSize: "0.95rem" }}>{warrior.description}</p>
-              </div>
-
-              {warrior.achievements && (
-                <div>
-                  <h3 style={{ fontWeight: "bold", color: "var(--accent2)", marginBottom: "0.5rem", fontSize: "0.9rem" }}>ACHIEVEMENTS</h3>
-                  <p style={{ lineHeight: 1.6, color: "var(--fg)", fontSize: "0.9rem" }}>{warrior.achievements}</p>
-                </div>
-              )}
-
-              <button
-                onClick={() => setSelected(null)}
-                style={{ marginTop: "1.25rem", background: "none", border: "1px solid var(--border)", borderRadius: "6px", padding: "0.4rem 0.8rem", cursor: "pointer", color: "var(--muted)", fontSize: "0.85rem" }}
-              >
-                Close ✕
-              </button>
-            </div>
-          )}
         </div>
-      )}
+      </section>
 
-      {/* War chant banner */}
-      <div
-        style={{
-          marginTop: "3rem",
-          background: "linear-gradient(135deg, #1a1a5e, #3333a0)",
-          borderRadius: "12px",
-          padding: "1.5rem",
-          color: "white",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ fontStyle: "italic", fontSize: "1.05rem", marginBottom: "0.5rem" }}>
-          "Ọmọ ẹlẹ́rù, ọmọ àgbàdo tuntun — Àwọn jagunjagun Yorùbá kò gbàgbé ìdílé wọn"
-        </p>
-        <p style={{ opacity: 0.75, fontSize: "0.85rem" }}>
-          The Yoruba warriors never forgot their heritage — their stories live on in praise songs (oríkì) and festivals.
-        </p>
-      </div>
+      {/* ── Oriki note ── */}
+      <section style={{ background: "var(--linen)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "760px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--warm-brown)" }}>Oríkì</span>
+          <hr style={{ marginBottom: "2.5rem" }} />
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "1rem",
+            lineHeight: 1.9,
+            color: "var(--deep-earth)",
+            marginBottom: "1.5rem",
+          }}>
+            Oríkì are praise poems — the primary way Yoruba culture preserved the deeds of its notable figures. They are not decorative. They are records. To recite a warrior's oríkì was to know his battles, his character, his lineage. Where written archives were absent, oríkì kept memory alive across generations.
+          </p>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "1rem",
+            lineHeight: 1.9,
+            color: "var(--deep-earth)",
+            marginBottom: "2rem",
+          }}>
+            Every warrior listed here would have had an oríkì. Some survive intact; others are fragments. This project is part of recovering what can still be recovered.
+          </p>
+          <Link href="/ibadan" style={{
+            fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+            fontSize: "0.8rem",
+            letterSpacing: "0.08em",
+            color: "var(--terracotta)",
+            textDecoration: "none",
+            borderBottom: "1px solid var(--terracotta)",
+            paddingBottom: "3px",
+          }}>Explore Ibadan →</Link>
+        </div>
+      </section>
+
     </div>
   );
 }

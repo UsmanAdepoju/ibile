@@ -5,14 +5,12 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/wordle", label: "Wordle" },
-  { href: "/scrabble", label: "Scrabble" },
-  { href: "/proverbs", label: "Owe (Proverbs)" },
+  { href: "/",           label: "Home" },
+  { href: "/yoruba",     label: "Yoruba" },
+  { href: "/proverbs",   label: "Owe" },
   { href: "/dictionary", label: "Dictionary" },
-  { href: "/numbers", label: "Numbers" },
-  { href: "/warriors", label: "Warriors" },
-  { href: "/ibadan", label: "Ibadan" },
+  { href: "/numbers",    label: "Numbers" },
+  { href: "/wordle",     label: "Wọ́dù" },
 ];
 
 export default function Nav() {
@@ -20,54 +18,42 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav
-      style={{
-        background: "var(--accent)",
-        borderBottom: "3px solid var(--accent2)",
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          padding: "0 1rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: "56px",
-        }}
-      >
-        <Link
-          href="/"
-          style={{
-            color: "white",
-            fontWeight: "bold",
-            fontSize: "1.2rem",
-            textDecoration: "none",
-            letterSpacing: "0.05em",
-          }}
-        >
-          🥁 Yoruba Hub
+    <nav style={{
+      background: "var(--deep-earth)",
+      borderBottom: "2px solid rgba(166,124,61,0.3)",
+      position: "sticky",
+      top: 0,
+      zIndex: 50,
+      fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+    }}>
+      <div style={{
+        maxWidth: "1200px",
+        margin: "0 auto",
+        padding: "0 1.5rem",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        height: "74px",
+      }}>
+        <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center" }}>
+          <img src="/logo-dark.png" alt="Gbòngbò" style={{ height: "65px", width: "auto", mixBlendMode: "lighten" }} />
         </Link>
 
         {/* Desktop links */}
-        <div style={{ display: "flex", gap: "0.25rem" }} className="hidden-mobile">
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }} className="hidden-mobile">
           {links.slice(1).map((l) => (
             <Link
               key={l.href}
               href={l.href}
               style={{
-                color: pathname === l.href ? "var(--accent2)" : "rgba(255,255,255,0.85)",
+                color: pathname === l.href ? "var(--cream)" : "rgba(245,239,224,0.55)",
                 textDecoration: "none",
-                padding: "0.35rem 0.6rem",
-                borderRadius: "4px",
-                fontSize: "0.85rem",
-                fontWeight: pathname === l.href ? "bold" : "normal",
-                background: pathname === l.href ? "rgba(255,255,255,0.1)" : "transparent",
-                transition: "all 0.15s",
+                padding: "0.4rem 0.75rem",
+                fontSize: "0.95rem",
+                fontWeight: pathname === l.href ? "600" : "400",
+                letterSpacing: "0.01em",
+                borderBottom: pathname === l.href ? "1px solid var(--bronze)" : "1px solid transparent",
+                transition: "color 0.15s, border-color 0.15s",
               }}
             >
               {l.label}
@@ -81,7 +67,7 @@ export default function Nav() {
           style={{
             background: "none",
             border: "none",
-            color: "white",
+            color: "var(--cream)",
             fontSize: "1.5rem",
             cursor: "pointer",
             display: "none",
@@ -95,27 +81,26 @@ export default function Nav() {
 
       {/* Mobile drawer */}
       {open && (
-        <div
-          style={{
-            background: "var(--accent)",
-            borderTop: "1px solid rgba(255,255,255,0.1)",
-            padding: "0.5rem 1rem 1rem",
-            display: "flex",
-            flexDirection: "column",
-            gap: "0.25rem",
-          }}
-        >
+        <div style={{
+          background: "var(--deep-earth)",
+          borderTop: "1px solid rgba(245,239,224,0.08)",
+          padding: "0.75rem 1.5rem 1.25rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.25rem",
+        }}>
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
               style={{
-                color: pathname === l.href ? "var(--accent2)" : "white",
+                color: pathname === l.href ? "var(--cream)" : "rgba(245,239,224,0.65)",
                 textDecoration: "none",
-                padding: "0.5rem 0.75rem",
-                borderRadius: "4px",
-                fontWeight: pathname === l.href ? "bold" : "normal",
+                padding: "0.6rem 0.5rem",
+                fontSize: "1rem",
+                fontWeight: pathname === l.href ? "600" : "400",
+                borderBottom: "1px solid rgba(245,239,224,0.06)",
               }}
             >
               {l.label}
@@ -127,7 +112,7 @@ export default function Nav() {
       <style>{`
         @media (max-width: 768px) {
           .hidden-mobile { display: none !important; }
-          .show-mobile { display: block !important; }
+          .show-mobile   { display: block !important; }
         }
       `}</style>
     </nav>

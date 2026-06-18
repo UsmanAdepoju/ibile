@@ -1,0 +1,109 @@
+<style>
+.swatch-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.swatch { border-radius: var(--border-radius-lg); overflow: hidden; border: 0.5px solid rgba(0,0,0,0.08); }
+.swatch-block { height: 100px; width: 100%; }
+.swatch-info { padding: 10px 12px; background: var(--color-background-primary); }
+.swatch-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 2px; }
+.swatch-hex { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+.swatch-desc { font-size: 11px; color: var(--color-text-tertiary); margin: 0; }
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--color-text-secondary); text-transform: uppercase; margin: 0 0 10px; }
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+.preview-bar { height: 56px; border-radius: var(--border-radius-md); display: flex; align-items: center; padding: 0 20px; gap: 12px; margin-bottom: 8px; }
+.preview-dot { width: 10px; height: 10px; border-radius: 50%; }
+.preview-text { font-size: 14px; font-weight: 500; }
+.preview-sub { font-size: 12px; opacity: 0.7; }
+</style>
+
+<h2 class="sr-only">Gbòngbò brand colour palette showing terracotta, forest green, warm cream, and muted gold</h2>
+
+<p class="section-label">Primary colours</p>
+
+<div class="swatch-row">
+  <div class="swatch">
+    <div class="swatch-block" style="background: #B5471C;"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Terracotta</p>
+      <p class="swatch-hex">#B5471C</p>
+      <p class="swatch-desc">Primary. Yoruba soil, adire fabric, old walls.</p>
+    </div>
+  </div>
+  <div class="swatch">
+    <div class="swatch-block" style="background: #2C5530;"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Forest green</p>
+      <p class="swatch-hex">#2C5530</p>
+      <p class="swatch-desc">Secondary. Depth, life, roots growing.</p>
+    </div>
+  </div>
+  <div class="swatch">
+    <div class="swatch-block" style="background: #F5EFE0; border-bottom: 0.5px solid rgba(0,0,0,0.06);"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Warm cream</p>
+      <p class="swatch-hex">#F5EFE0</p>
+      <p class="swatch-desc">Background. Old paper, something worth keeping.</p>
+    </div>
+  </div>
+  <div class="swatch">
+    <div class="swatch-block" style="background: #A67C3D;"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Aged bronze</p>
+      <p class="swatch-hex">#A67C3D</p>
+      <p class="swatch-desc">Accent. Highlights, moments that stand out.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<p class="section-label">Supporting tones</p>
+
+<div class="swatch-row">
+  <div class="swatch">
+    <div class="swatch-block" style="background: #1A1410;"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Deep earth</p>
+      <p class="swatch-hex">#1A1410</p>
+      <p class="swatch-desc">Body text. Rich, warm near-black.</p>
+    </div>
+  </div>
+  <div class="swatch">
+    <div class="swatch-block" style="background: #6B4F3A;"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Warm brown</p>
+      <p class="swatch-hex">#6B4F3A</p>
+      <p class="swatch-desc">Muted text, borders, secondary elements.</p>
+    </div>
+  </div>
+  <div class="swatch">
+    <div class="swatch-block" style="background: #E8D9C0; border-bottom: 0.5px solid rgba(0,0,0,0.06);"></div>
+    <div class="swatch-info">
+      <p class="swatch-name">Linen</p>
+      <p class="swatch-hex">#E8D9C0</p>
+      <p class="swatch-desc">Cards, dividers, subtle surfaces.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<p class="section-label">How they sit together</p>
+
+<div class="preview-bar" style="background: #F5EFE0;">
+  <div class="preview-dot" style="background: #B5471C;"></div>
+  <div class="preview-dot" style="background: #2C5530;"></div>
+  <div class="preview-dot" style="background: #A67C3D;"></div>
+  <div style="margin-left: 8px;">
+    <p class="preview-text" style="color: #1A1410; margin: 0;">Gbòngbò</p>
+    <p class="preview-sub" style="color: #6B4F3A; margin: 0;">Know where you come from</p>
+  </div>
+</div>
+
+<div class="preview-bar" style="background: #1A1410;">
+  <div class="preview-dot" style="background: #B5471C;"></div>
+  <div class="preview-dot" style="background: #A67C3D;"></div>
+  <div class="preview-dot" style="background: #F5EFE0;"></div>
+  <div style="margin-left: 8px;">
+    <p class="preview-text" style="color: #F5EFE0; margin: 0;">Gbòngbò</p>
+    <p class="preview-sub" style="color: #E8D9C0; margin: 0;">Know where you come from</p>
+  </div>
+</div>

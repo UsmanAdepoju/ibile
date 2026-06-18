@@ -1,222 +1,241 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { db } from "@/lib/db";
 
-interface Place {
-  id: number;
-  name: string;
-  yorubaName: string | null;
-  location: string;
-  description: string;
-  significance: string | null;
-  category: string | null;
-  isIbadan: boolean;
-}
-
-const categoryIcon: Record<string, string> = {
-  landmark: "🏛️",
-  market: "🛒",
-  palace: "👑",
-  sacred: "🌿",
-  natural: "⛰️",
+const label: React.CSSProperties = {
+  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+  fontSize: "0.7rem",
+  letterSpacing: "0.2em",
+  textTransform: "uppercase" as const,
+  display: "block",
+  marginBottom: "1.25rem",
 };
 
-const IBADAN_FACTS = [
-  { label: "Founded", value: "~1829", icon: "📅" },
-  { label: "State", value: "Oyo State, Nigeria", icon: "📍" },
-  { label: "Significance", value: "Largest city in West Africa by area (19th c.)", icon: "🏙️" },
-  { label: "Nickname", value: "Summit of the Brown Rocks", icon: "⛰️" },
-  { label: "Governance", value: "No Oba — ruled by council of war chiefs", icon: "⚔️" },
-  { label: "University", value: "First university in Nigeria (1948)", icon: "🎓" },
-];
-
-export default function IbadanPage() {
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [allPlaces, setAllPlaces] = useState<Place[]>([]);
-  const [showAll, setShowAll] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/places?ibadan=true").then((r) => r.json()),
-      fetch("/api/places").then((r) => r.json()),
-    ]).then(([ibadan, all]) => {
-      setPlaces(ibadan);
-      setAllPlaces(all);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
-
-  const displayedPlaces = showAll ? allPlaces : places;
+export default async function IbadanPage() {
+  const places = await db.place.findMany({
+    where: { isIbadan: true },
+    orderBy: { id: "asc" },
+  });
 
   return (
-    <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "2rem 1rem" }}>
-      {/* Hero */}
-      <div
-        style={{
-          background: "linear-gradient(135deg, #4a0e0e, var(--accent))",
-          borderRadius: "16px",
-          padding: "3rem 2rem",
-          color: "white",
-          textAlign: "center",
-          marginBottom: "2.5rem",
-        }}
-      >
-        <h1 style={{ fontSize: "2.5rem", fontWeight: "bold", marginBottom: "0.5rem" }}>🏙️ Ibadan</h1>
-        <p style={{ fontSize: "1.1rem", opacity: 0.9, fontStyle: "italic", marginBottom: "1rem" }}>
-          "Ìbàdàn ò ní oba, ó ní àwọn olórí ológun"
-        </p>
-        <p style={{ opacity: 0.8, fontSize: "0.95rem" }}>
-          Ibadan has no king, but it has chiefs of war.
-        </p>
-      </div>
+    <div>
 
-      {/* Quick facts */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.75rem", marginBottom: "2.5rem" }}>
-        {IBADAN_FACTS.map((f) => (
-          <div
-            key={f.label}
-            style={{ background: "var(--surface)", border: "2px solid var(--border)", borderRadius: "10px", padding: "0.9rem 1rem" }}
-          >
-            <p style={{ fontSize: "1.3rem", marginBottom: "0.25rem" }}>{f.icon}</p>
-            <p style={{ fontSize: "0.75rem", fontWeight: "bold", color: "var(--muted)", letterSpacing: "0.05em" }}>{f.label.toUpperCase()}</p>
-            <p style={{ fontWeight: "bold", color: "var(--fg)", fontSize: "0.9rem" }}>{f.value}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* History blurb */}
-      <div
-        style={{
-          background: "var(--surface)",
-          border: "2px solid var(--accent2)",
-          borderRadius: "12px",
-          padding: "1.5rem",
-          marginBottom: "2.5rem",
-          lineHeight: 1.8,
-        }}
-      >
-        <h2 style={{ fontWeight: "bold", color: "var(--accent2)", marginBottom: "1rem", fontSize: "1.2rem" }}>
-          A Brief History of Ibadan
-        </h2>
-        <p style={{ marginBottom: "1rem" }}>
-          Ibadan began as a war camp established around 1829 by Yoruba warriors — initially from Ife, Oyo, Ijebu, and other groups — in the wake of the fall of the Old Oyo Empire. Its position on a range of seven hills gave it both strategic and symbolic strength.
-        </p>
-        <p style={{ marginBottom: "1rem" }}>
-          Unlike traditional Yoruba kingdoms, Ibadan had no royal dynasty. Instead, it was governed by an oligarchy of military chiefs ranked by seniority and battlefield achievement. This warrior-republic model made it extraordinarily powerful and expansive.
-        </p>
-        <p>
-          At its height in the 1860s–70s under Are-Ona-Kakanfo Latoosa, Ibadan controlled much of what is now southwestern Nigeria. Today it remains one of the most vibrant Yoruba cities, home to Nigeria's oldest university and a deeply rooted cultural identity.
-        </p>
-      </div>
-
-      {/* Places toggle */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem" }}>
-        <h2 style={{ fontSize: "1.4rem", fontWeight: "bold", color: "var(--fg)" }}>
-          {showAll ? "All Yoruba Landmarks" : "Ibadan Landmarks"}
-        </h2>
-        <button
-          onClick={() => setShowAll(!showAll)}
-          style={{
-            background: "var(--accent)",
-            color: "white",
-            border: "none",
-            padding: "0.5rem 1.25rem",
-            borderRadius: "8px",
-            cursor: "pointer",
-            fontWeight: "bold",
-            fontSize: "0.9rem",
-          }}
-        >
-          {showAll ? "Show Ibadan Only" : "Show All Yoruba Places"}
-        </button>
-      </div>
-
-      {loading ? (
-        <div style={{ textAlign: "center", padding: "3rem", color: "var(--muted)" }}>Loading places...</div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
-          {displayedPlaces.map((p) => (
-            <div
-              key={p.id}
-              style={{
-                background: "var(--surface)",
-                border: "2px solid",
-                borderColor: p.isIbadan ? "var(--accent)" : "var(--border)",
-                borderRadius: "12px",
-                padding: "1.25rem",
-                position: "relative",
-              }}
-            >
-              {p.isIbadan && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "0.75rem",
-                    right: "0.75rem",
-                    background: "var(--accent)",
-                    color: "white",
-                    fontSize: "0.7rem",
-                    fontWeight: "bold",
-                    padding: "0.15rem 0.5rem",
-                    borderRadius: "20px",
-                  }}
-                >
-                  IBADAN
-                </span>
-              )}
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                <span style={{ fontSize: "1.5rem" }}>{categoryIcon[p.category || ""] || "📌"}</span>
-                <div>
-                  <h3 style={{ fontWeight: "bold", fontSize: "1rem", color: "var(--accent)" }}>{p.name}</h3>
-                  {p.yorubaName && p.yorubaName !== p.name && (
-                    <p style={{ fontSize: "0.8rem", color: "var(--muted)", fontStyle: "italic" }}>{p.yorubaName}</p>
-                  )}
-                </div>
-              </div>
-              <p style={{ fontSize: "0.8rem", color: "var(--muted)", marginBottom: "0.5rem" }}>📍 {p.location}</p>
-              <p style={{ fontSize: "0.9rem", color: "var(--fg)", lineHeight: 1.6, marginBottom: "0.5rem" }}>{p.description}</p>
-              {p.significance && (
-                <p style={{ fontSize: "0.8rem", color: "var(--accent2)", fontStyle: "italic", borderTop: "1px solid var(--border)", paddingTop: "0.5rem", marginTop: "0.5rem" }}>
-                  {p.significance}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Link to warriors */}
-      <div
-        style={{
-          marginTop: "3rem",
-          background: "linear-gradient(135deg, #4a0e0e, #8b1a1a)",
-          borderRadius: "12px",
-          padding: "1.5rem",
-          color: "white",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "1rem",
-        }}
-      >
-        <div>
-          <h3 style={{ fontWeight: "bold", fontSize: "1.1rem", marginBottom: "0.25rem" }}>
-            Discover Ibadan's Warriors
-          </h3>
-          <p style={{ opacity: 0.85, fontSize: "0.9rem" }}>
-            Latoosa, Oluyole, Kurumi — the men who made Ibadan great.
+      {/* ── Hero ── */}
+      <section style={{ background: "var(--deep-earth)", color: "var(--cream)", padding: "7rem 1.5rem 5rem" }}>
+        <div style={{ maxWidth: "760px" }}>
+          <span style={{ ...label, color: "var(--bronze)" }}>Ìbàdàn ò gb'ádé</span>
+          <hr style={{ borderColor: "rgba(166,124,61,0.25)", marginBottom: "2.5rem" }} />
+          <h1 style={{
+            fontFamily: "var(--font-playfair), Georgia, serif",
+            fontWeight: "400",
+            fontSize: "clamp(3rem, 7vw, 5rem)",
+            color: "var(--cream)",
+            lineHeight: 1.05,
+            marginBottom: "0.5rem",
+          }}>Ibadan</h1>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontStyle: "italic",
+            fontSize: "1.1rem",
+            color: "var(--bronze)",
+            marginBottom: "2rem",
+            opacity: 0.85,
+          }}>Ibadan does not wear the crown.</p>
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "clamp(1rem, 2vw, 1.1rem)",
+            lineHeight: 1.9,
+            opacity: 0.78,
+            maxWidth: "580px",
+          }}>
+            Founded in 1829 as a war camp, Ibadan became the largest city in West Africa by area — and for over a century, it had no king. A council of war chiefs, ranked by battlefield achievement alone, governed one of the most powerful cities on the continent. That is where this project is rooted.
           </p>
         </div>
-        <Link
-          href="/warriors"
-          style={{ background: "var(--accent2)", color: "white", padding: "0.6rem 1.5rem", borderRadius: "8px", fontWeight: "bold", textDecoration: "none", flexShrink: 0 }}
-        >
-          Meet the Warriors →
-        </Link>
-      </div>
+      </section>
+
+      {/* ── History ── */}
+      <section style={{ background: "var(--linen)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "760px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--warm-brown)" }}>History</span>
+          <hr style={{ marginBottom: "3rem" }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
+            <p style={{
+              fontFamily: "var(--font-lora), Georgia, serif",
+              fontSize: "1rem",
+              lineHeight: 1.9,
+              color: "var(--deep-earth)",
+            }}>
+              Ibadan began as a war camp in the late 1820s, formed by warriors from Ife, Oyo, Ijebu, and other Yoruba groups in the aftermath of the collapse of the Old Oyo Empire. Its location across a range of seven hills gave it strategic advantage. Within decades, what began as a military encampment had become the most powerful city in the Yoruba interior.
+            </p>
+            <p style={{
+              fontFamily: "var(--font-lora), Georgia, serif",
+              fontSize: "1rem",
+              lineHeight: 1.9,
+              color: "var(--deep-earth)",
+            }}>
+              Unlike every other major Yoruba city, Ibadan installed no king. Governance fell to a hierarchy of military chiefs — the Balogun leading the war council, the Olubadan (when created) serving a largely ceremonial role. Rank was earned on the battlefield, not inherited. The city's ethos was captured in the phrase that became its identity: "Ìbàdàn ò gb'ádé" — Ibadan does not wear the crown.
+            </p>
+            <p style={{
+              fontFamily: "var(--font-lora), Georgia, serif",
+              fontSize: "1rem",
+              lineHeight: 1.9,
+              color: "var(--deep-earth)",
+            }}>
+              By the 1860s and 1870s, under Are-Ona-Kakanfo Latoosa and before him Oluyole and Kurumi, Ibadan controlled vast stretches of what is now southwestern Nigeria. Its armies fought the Ekitiparapo alliance, the Ijebu, and the Egba — and held its own against them all. The Olubadan title, now the city's highest traditional chieftaincy, was formally created in 1936, more than a century after the city's founding.
+            </p>
+            <p style={{
+              fontFamily: "var(--font-lora), Georgia, serif",
+              fontSize: "1rem",
+              lineHeight: 1.9,
+              color: "var(--deep-earth)",
+            }}>
+              In 1948, the University of Ibadan was established — the first university in Nigeria. The city that governed itself by the sword became the seat of the country's oldest institution of higher learning. Today Ibadan is the capital of Oyo State and one of Nigeria's most densely populated cities, still carrying the weight of a founding ethos written in warriors' bones.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Quick Facts ── */}
+      <section style={{ background: "var(--deep-earth)", color: "var(--cream)", padding: "4rem 1.5rem" }}>
+        <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--bronze)" }}>Quick Facts</span>
+          <hr style={{ borderColor: "rgba(166,124,61,0.2)", marginBottom: "3rem" }} />
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: "0",
+          }}>
+            {[
+              { label: "Founded", value: "c. 1829" },
+              { label: "State", value: "Oyo State, Nigeria" },
+              { label: "Governance", value: "Council of war chiefs" },
+              { label: "Olubadan Title", value: "Established 1936" },
+              { label: "University", value: "University of Ibadan, 1948" },
+              { label: "Known As", value: "Summit of the Brown Rocks" },
+            ].map((f, i) => (
+              <div key={f.label} style={{
+                padding: "1.75rem 0",
+                borderBottom: "1px solid rgba(245,239,224,0.1)",
+                borderRight: i % 2 === 0 ? "1px solid rgba(245,239,224,0.1)" : "none",
+                paddingRight: i % 2 === 0 ? "2.5rem" : "0",
+                paddingLeft: i % 2 === 0 ? "0" : "2.5rem",
+              }}>
+                <span style={{
+                  fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                  fontSize: "0.68rem",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--bronze)",
+                  display: "block",
+                  marginBottom: "0.5rem",
+                }}>{f.label}</span>
+                <span style={{
+                  fontFamily: "var(--font-playfair), Georgia, serif",
+                  fontSize: "1.1rem",
+                  color: "var(--cream)",
+                }}>{f.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Landmarks ── */}
+      {places.length > 0 && (
+        <section style={{ background: "var(--cream)", padding: "5rem 1.5rem" }}>
+          <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+            <span style={{ ...label, color: "var(--warm-brown)" }}>Landmarks</span>
+            <hr style={{ marginBottom: "3rem" }} />
+            <div>
+              {places.map((p) => (
+                <div key={p.id} style={{
+                  borderBottom: "1px solid rgba(107,79,58,0.15)",
+                  padding: "2.25rem 0",
+                }}>
+                  <div style={{
+                    display: "flex",
+                    gap: "2rem",
+                    alignItems: "baseline",
+                    flexWrap: "wrap",
+                    marginBottom: "0.75rem",
+                  }}>
+                    <h3 style={{
+                      fontFamily: "var(--font-playfair), Georgia, serif",
+                      fontWeight: "400",
+                      fontSize: "1.3rem",
+                      color: "var(--terracotta)",
+                      margin: 0,
+                    }}>{p.name}</h3>
+                    {p.yorubaName && p.yorubaName !== p.name && (
+                      <span style={{
+                        fontFamily: "var(--font-lora), Georgia, serif",
+                        fontSize: "0.9rem",
+                        fontStyle: "italic",
+                        color: "var(--warm-brown)",
+                      }}>{p.yorubaName}</span>
+                    )}
+                    <span style={{
+                      fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+                      fontSize: "0.72rem",
+                      letterSpacing: "0.1em",
+                      color: "var(--warm-brown)",
+                      opacity: 0.6,
+                      textTransform: "uppercase",
+                    }}>{p.location}</span>
+                  </div>
+                  <p style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: "0.92rem",
+                    color: "var(--warm-brown)",
+                    lineHeight: 1.75,
+                    margin: 0,
+                    maxWidth: "680px",
+                  }}>{p.description}</p>
+                  {p.significance && (
+                    <p style={{
+                      fontFamily: "var(--font-lora), Georgia, serif",
+                      fontSize: "0.85rem",
+                      color: "var(--warm-brown)",
+                      lineHeight: 1.7,
+                      marginTop: "0.75rem",
+                      marginBottom: 0,
+                      opacity: 0.75,
+                      fontStyle: "italic",
+                    }}>{p.significance}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Warriors link ── */}
+      <section style={{ background: "var(--linen)", padding: "5rem 1.5rem" }}>
+        <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+          <span style={{ ...label, color: "var(--warm-brown)" }}>The people who built it</span>
+          <hr style={{ marginBottom: "2.5rem" }} />
+          <p style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontSize: "1rem",
+            lineHeight: 1.9,
+            color: "var(--deep-earth)",
+            marginBottom: "2rem",
+            maxWidth: "600px",
+          }}>
+            Latoosa. Oluyole. Kurumi. The warriors who built Ibadan from a war camp are documented — their names, their periods, their achievements. This is not mythology. These were real people who shaped real geography.
+          </p>
+          <Link href="/warriors" style={{
+            fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
+            fontSize: "0.8rem",
+            letterSpacing: "0.08em",
+            color: "var(--terracotta)",
+            textDecoration: "none",
+            borderBottom: "1px solid var(--terracotta)",
+            paddingBottom: "3px",
+          }}>Meet the warriors →</Link>
+        </div>
+      </section>
+
     </div>
   );
 }
